@@ -3,7 +3,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 const root = import.meta.dirname;
-const allowed = /^fairfield-detailing\/index\.html$|/^(?:index|nova-legacy|portfolio|subscriptions|privacy|terms)\.html$|^(?:css|js|images)\/[a-zA-Z0-9_.-]+$|^supabase\/functions\/_shared\/business\.js$/;
+const allowed = /^fairfield-detailing\/index\.html$|^(?:index|nova-legacy|portfolio|subscriptions|privacy|terms)\.html$|^(?:css|js|images)\/[a-zA-Z0-9_.-]+$|^supabase\/functions\/_shared\/business\.js$/;
 http.createServer((req,res)=>{
  let file;try{file=decodeURIComponent(new URL(req.url,'http://localhost').pathname).slice(1)||'index.html';if(file==='fairfield-detailing/')file+='index.html';}catch{res.writeHead(400);return res.end();}
  if(!['GET','HEAD'].includes(req.method)||!allowed.test(file)){res.writeHead(404);return res.end('Not found');}
