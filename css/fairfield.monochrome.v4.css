@@ -48,3 +48,7 @@ dialog::backdrop{background:#101010bb}
 .floating{background:var(--white)}
 @media(min-width:1001px){.hero-copy{gap:44px}.service{padding:34px 0}.section{padding:88px 0}}
 @media(max-width:700px){.strip .wrap{font-size:10px;letter-spacing:.02em}.hero-copy h1{line-height:.91}.floating .btn.primary{border-color:var(--ink)}}
+
+/* Leave room for focused controls and form feedback above the mobile dock. */
+.skip:focus{position:fixed}
+@media(max-width:700px){html{scroll-padding-bottom:calc(72px + env(safe-area-inset-bottom))}}
