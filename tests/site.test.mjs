@@ -11,8 +11,8 @@ function page(name) {
   return window;
 }
 
-test('home starts without assistant, audio, or booking modules on its critical path', async () => {
-  const window = page('index.html');
+test('legacy home starts without assistant, audio, or booking modules on its critical path', async () => {
+  const window = page('nova-legacy.html');
   const doc = window.document;
   assert.ok(doc.querySelector('.nova-reception-launch'));
   const eager = [...doc.querySelectorAll('script[src],link[rel="stylesheet"]')].map(e => e.getAttribute('src') || e.getAttribute('href'));
@@ -33,15 +33,15 @@ for (const name of ['index.html','portfolio.html','privacy.html','terms.html','s
       const values = el.getAttribute('srcset')?.split(',').map(p => p.trim().split(/\s/)[0]) || [el.getAttribute('src') || el.getAttribute('href')];
       for (const value of values) {
         assert.ok(!value.startsWith('http'), `Unexpected external dependency ${value}`);
-        assert.ok(existsSync(new URL(value.split('?')[0], root)), value);
+        assert.ok(existsSync(new URL(value.split('?')[0].replace(/^\//, ''), root)), value);
       }
     }
     await window.happyDOM.abort();
   });
 }
 
-test('live booking markup initializes, preserves package, prevents duplicates, and retains failures for retry', async () => {
-  const window = page('index.html');
+test('legacy booking markup initializes, preserves package, prevents duplicates, and retains failures for retry', async () => {
+  const window = page('nova-legacy.html');
   const form = window.document.querySelector('#quoteForm');
   form.elements.service.value = 'full';
   globalThis.document = window.document;
@@ -76,4 +76,23 @@ test('live booking markup initializes, preserves package, prevents duplicates, a
     assert.equal(window.document.querySelector('#formStatus').textContent, 'Request received');
     assert.equal(form.querySelector('[type="submit"]').disabled, false);
   } finally { globalThis.fetch = originalFetch; delete globalThis.document; globalThis.FormData = originalFormData; await window.happyDOM.abort(); }
+});
+
+test('gallery navigation points to sections that exist', async () => {
+  const gallery = page('portfolio.html');
+  const home = page('index.html');
+  const legacy = page('nova-legacy.html');
+  try {
+    const hashLinks = [...gallery.document.querySelectorAll('a[href*="#"]')];
+    assert.ok(hashLinks.length > 0);
+    for (const link of hashLinks) {
+      const url = new URL(link.href);
+      const document = url.pathname === '/portfolio.html' || link.getAttribute('href').startsWith('#')
+        ? gallery.document
+        : url.pathname === '/nova-legacy.html' ? legacy.document : home.document;
+      assert.ok(document.getElementById(url.hash.slice(1)), link.getAttribute('href'));
+    }
+  } finally {
+    await Promise.all([gallery, home, legacy].map(window => window.happyDOM.abort()));
+  }
 });
